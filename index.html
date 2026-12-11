@@ -77,6 +77,7 @@
     .btn-soft { background: var(--info-bg); border-color: #bfdbfe; color: var(--primary); }
     .btn-warn { background: var(--warn-bg); border-color: #fde68a; color: #b45309; }
     .btn-ok { background: var(--ok-bg); border-color: #a7f3d0; color: var(--ok); }
+    .btn-danger { background: var(--danger-bg); border-color: #fecaca; color: var(--danger); }
     .btn-sm { padding: 5px 10px; font-size: 13px; }
 
     .user-pill {
@@ -211,6 +212,14 @@
     .seg-due { background: var(--due); height: 100%; }
     .seg-overdue { background: var(--danger); height: 100%; }
 
+    .csv-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+
     .filters {
       background: var(--card);
       border: 1px solid var(--border);
@@ -280,6 +289,7 @@
     .badge.Khan { background: var(--danger-bg); color: var(--danger); }
     .badge.Sap_Den_Han { background: var(--due-bg); color: var(--due); border: 1px solid #fdba74; }
     .badge.edit-count { background: #fef3c7; color: #92400e; }
+    .badge.vt-tag { background: #e0e7ff; color: #3730a3; }
 
     .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
     .eval-line {
@@ -302,6 +312,7 @@
       border: 1px solid #cbd5e1;
       background: #f8fafc;
     }
+    .att-chip.proposal { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
     .att-chip.ok { background: var(--ok-bg); border-color: #6ee7b7; color: #065f46; }
     .att-chip.absent { background: var(--danger-bg); border-color: #fca5a5; color: #991b1b; }
 
@@ -350,13 +361,13 @@
       background: var(--card);
       border-radius: 12px;
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 18px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, .24);
     }
-    .modal.modal-wide { max-width: 820px; }
+    .modal.modal-wide { max-width: 880px; }
     .modal h2 { margin: 0 0 12px; font-size: 17px; }
     .modal h3 { margin: 14px 0 8px; font-size: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 
@@ -375,7 +386,7 @@
       border-radius: 8px;
       padding: 8px 10px;
       background: #f8fafc;
-      max-height: 170px;
+      max-height: 175px;
       overflow-y: auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -384,10 +395,25 @@
     .coord-item { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
     .coord-item input { width: auto; margin: 0; }
 
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+    .check-inline input { width: auto; margin: 0; }
+
     .field-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .err-text { color: var(--danger); font-size: 12px; margin-top: 6px; min-height: 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; margin-bottom: 12px; }
     table.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -489,6 +515,24 @@
         </div>
       </section>
 
+      <div id="taskCsvBox" class="csv-box" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--navy);">Đẩy danh sách nhiệm vụ từ file CSV</div>
+            <div class="field-hint" style="margin:2px 0 0;">
+              Cột hỗ trợ: <code>ten_viec,loai,to_phu_trach,nguoi_phu_trach,muc_do,han_chot,ghi_chu</code> (lưu file <strong>CSV UTF-8</strong>).
+            </div>
+          </div>
+          <div class="card-btns">
+            <button type="button" class="btn btn-soft btn-sm" onclick="downloadSampleTasksCsv()">Tải file CSV mẫu</button>
+            <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+              <span>+ Đẩy file nhiệm vụ (.csv)</span>
+              <input type="file" id="csvTasksFile" accept=".csv,text/csv" style="display:none;" onchange="importTasksFromCsv(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
       <section class="filters">
         <input type="text" id="searchInput" placeholder="Tìm tên việc, cán bộ, sản phẩm..." oninput="renderTasks()" />
         <select id="filterType" onchange="renderTasks()">
@@ -521,7 +565,7 @@
           <div class="num" id="mKpiTotal">0</div>
         </div>
         <div class="kpi warn" data-mstatus="Cho_Phan_Cong" onclick="setMeetingFilter('Cho_Phan_Cong')">
-          <div class="label">Chờ Trưởng CA phân công</div>
+          <div class="label">Chờ Trưởng CA duyệt / phân công</div>
           <div class="num" id="mKpiPending">0</div>
         </div>
         <div class="kpi purple" data-mstatus="Da_Phan_Cong" onclick="setMeetingFilter('Da_Phan_Cong')">
@@ -538,7 +582,7 @@
         <input type="text" id="mSearchInput" placeholder="Tìm nội dung họp, cơ quan mời, địa điểm, cán bộ..." oninput="renderMeetings()" />
         <select id="mFilterStatus" onchange="onMeetingStatusSelect()">
           <option value="ALL">Tất cả trạng thái lịch họp</option>
-          <option value="Cho_Phan_Cong">Chờ Trưởng Công an phân công</option>
+          <option value="Cho_Phan_Cong">Chờ Trưởng Công an duyệt / phân công</option>
           <option value="Da_Phan_Cong">Đã phân công (chờ xác nhận)</option>
           <option value="Da_Xac_Nhan">Đã xác nhận tham dự</option>
         </select>
@@ -559,7 +603,7 @@
           <button class="btn btn-warn btn-sm" onclick="broadcastReminderNow()">Gửi nhắc nhở toàn đơn vị ngay</button>
         </div>
         <div style="font-size:13px; color:var(--muted);">
-          Tất cả thông báo về <strong>Lịch họp mới</strong>, <strong>Phân công dự họp</strong>, <strong>Xác nhận dự họp</strong>, <strong>Giao nhiệm vụ</strong>, <strong>Nhắc nhở hạn</strong>, <strong>Cập nhật tiến độ</strong> và <strong>Hoàn thành</strong> đều được ghi nhận và đẩy tới điện thoại toàn đơn vị.
+          Tất cả thông báo về <strong>Lịch họp &amp; Đề xuất dự họp</strong>, <strong>Phân công / Xác nhận dự họp</strong>, <strong>Giao nhiệm vụ</strong>, <strong>Nhắc nhở hạn</strong>, <strong>Cập nhật tiến độ</strong> và <strong>Hoàn thành</strong> đều được ghi nhận và đẩy tới điện thoại toàn đơn vị.
         </div>
       </div>
       <section id="feedList" class="list"></section>
@@ -587,10 +631,10 @@
     </div>
   </div>
 
-  <!-- Modal Nhập giấy mời họp -->
+  <!-- Modal Văn thư nhập giấy mời & Đề xuất thành phần dự họp -->
   <div id="meetingCreateModal" class="modal-backdrop" onclick="backdropClose(event, 'meetingCreateModal')">
     <div class="modal">
-      <h2>Tiếp nhận Giấy mời / Thư mời họp, Hội nghị</h2>
+      <h2>Tiếp nhận Giấy mời &amp; Đề xuất thành phần dự họp</h2>
       <form onsubmit="submitCreateMeeting(event)">
         <div class="grid-2">
           <div class="field">
@@ -617,8 +661,13 @@
           </div>
         </div>
         <div class="field">
-          <label>Thành phần mời theo giấy mời</label>
+          <label>Thành phần mời ghi trên giấy mời</label>
           <input type="text" id="mcThanhPhan" placeholder="VD: Trưởng Công an phường hoặc Phó phụ trách..." />
+        </div>
+        <div class="field">
+          <label>Văn thư đề xuất thành phần dự họp (gửi Trưởng Công an duyệt/phân công)</label>
+          <div id="mcProposalBox" class="coord-box"></div>
+          <div class="field-hint">Tích chọn Trưởng Công an, Phó phụ trách hoặc cán bộ đề xuất tham dự trước khi trình Trưởng Công an quyết định.</div>
         </div>
         <div class="field">
           <label>Nội dung chuẩn bị / Tài liệu đính kèm</label>
@@ -626,16 +675,39 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" onclick="closeModal('meetingCreateModal')">Hủy</button>
-          <button type="submit" class="btn btn-primary" id="btnSaveMeeting">Lưu &amp; Thông báo tất cả</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveMeeting">Lưu đề xuất &amp; Gửi Trưởng CA</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Trưởng Công an phân công dự họp -->
+  <!-- Modal Văn thư cập nhật đề xuất dự họp -->
+  <div id="meetingProposalModal" class="modal-backdrop" onclick="backdropClose(event, 'meetingProposalModal')">
+    <div class="modal">
+      <h2>Văn thư chỉnh sửa đề xuất thành phần dự họp</h2>
+      <form onsubmit="submitUpdateProposal(event)">
+        <input type="hidden" id="mpId" />
+        <div class="field">
+          <label>Cuộc họp / Hội nghị</label>
+          <div id="mpTitle" style="font-weight:700;"></div>
+          <div class="field-hint" id="mpInfo"></div>
+        </div>
+        <div class="field">
+          <label>Chọn Lãnh đạo / Cán bộ đề xuất dự họp</label>
+          <div id="mpBox" class="coord-box"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal('meetingProposalModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveProposal">Cập nhật đề xuất &amp; Thông báo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Trưởng Công an duyệt / xác nhận trực tiếp hoặc phân công dự họp -->
   <div id="meetingAssignModal" class="modal-backdrop" onclick="backdropClose(event, 'meetingAssignModal')">
     <div class="modal">
-      <h2>Trưởng Công an phân công cán bộ dự họp</h2>
+      <h2>Trưởng Công an xác nhận / phân công dự họp</h2>
       <form onsubmit="submitAssignMeeting(event)">
         <input type="hidden" id="maId" />
         <div class="field">
@@ -643,17 +715,19 @@
           <div id="maTitle" style="font-weight:700;"></div>
           <div class="field-hint" id="maInfo"></div>
         </div>
+        <div id="maProposalBanner" class="eval-line" style="margin-bottom:10px; background:#eff6ff; border-color:#93c5fd;"></div>
         <div class="field">
-          <label>Chọn Lãnh đạo / Cán bộ được phân công dự họp</label>
+          <label>Thành phần dự họp chính thức (đã tích sẵn theo đề xuất của Văn thư)</label>
           <div id="maAttendeesBox" class="coord-box"></div>
         </div>
         <div class="field">
           <label>Ý kiến chỉ đạo của Trưởng Công an</label>
-          <textarea id="maNote" rows="2" placeholder="VD: Đồng chí Phó phụ trách dự và báo cáo lại kết quả..."></textarea>
+          <textarea id="maNote" rows="2" placeholder="VD: Đồng ý đề xuất của Văn thư / Phân công đồng chí Phó phụ trách dự..."></textarea>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" onclick="closeModal('meetingAssignModal')">Hủy</button>
-          <button type="submit" class="btn btn-primary" id="btnSaveAssignMeeting">Phân công &amp; Thông báo tất cả</button>
+          <button type="button" class="btn btn-ok" onclick="truongCaDirectAttend()">Tôi trực tiếp tham dự</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveAssignMeeting">Xác nhận &amp; Phân công</button>
         </div>
       </form>
     </div>
@@ -816,13 +890,26 @@
   <div id="adminModal" class="modal-backdrop" onclick="backdropClose(event, 'adminModal')">
     <div class="modal modal-wide">
       <h2>Quản trị hệ thống (Admin)</h2>
-      <h3>Danh sách tài khoản</h3>
+
+      <h3>1. Nhập hàng loạt tài khoản từ file CSV</h3>
+      <div class="csv-box">
+        <div class="card-btns" style="justify-content:space-between; margin-bottom:8px;">
+          <span style="font-size:13px; font-weight:700;">Nạp danh sách cán bộ từ file Excel lưu dạng CSV UTF-8</span>
+          <button type="button" class="btn btn-soft btn-sm" onclick="downloadSampleCsv()">Tải file CSV mẫu</button>
+        </div>
+        <input type="file" id="csvUsersFile" accept=".csv,text/csv" onchange="importUsersFromCsv(event)" />
+        <div class="field-hint">
+          Các cột: <code>username,ho_ten,vai_tro,to_phu_trach,co_quyen_van_thu,mat_khau</code>. Mã vai trò: <code>Truong_CA</code>, <code>Pho_Phu_Trach</code>, <code>To_Truong</code>, <code>To_Pho</code>, <code>Can_Bo</code>, <code>Van_Thu</code>. Để trống <code>mat_khau</code> sẽ đặt mặc định <code>123456</code>.
+        </div>
+      </div>
+
+      <h3>2. Danh sách tài khoản hiện có</h3>
       <div class="table-wrap">
         <table class="admin-table">
           <thead>
             <tr>
               <th>Họ tên</th>
-              <th>Vai trò</th>
+              <th>Vai trò &amp; Quyền kiêm nhiệm</th>
               <th>Tên đăng nhập</th>
               <th>Tổ phụ trách</th>
               <th>Thao tác</th>
@@ -831,7 +918,8 @@
           <tbody id="adminUsersTbody"></tbody>
         </table>
       </div>
-      <h3>Tạo / Cập nhật tài khoản</h3>
+
+      <h3>3. Tạo / Cập nhật lẻ từng tài khoản</h3>
       <form onsubmit="submitAdminUser(event)">
         <div class="grid-2">
           <div class="field">
@@ -849,8 +937,8 @@
             <input type="text" id="aPass" placeholder="Nhập mật khẩu..." />
           </div>
           <div class="field">
-            <label>Vai trò</label>
-            <select id="aRole">
+            <label>Vai trò chính</label>
+            <select id="aRole" onchange="onAdminRoleChange()">
               <option value="Can_Bo">Cán bộ</option>
               <option value="To_Pho">Tổ phó</option>
               <option value="To_Truong">Tổ trưởng</option>
@@ -861,9 +949,18 @@
             </select>
           </div>
         </div>
-        <div class="field">
-          <label>Tổ phụ trách</label>
-          <select id="aTeam"></select>
+        <div class="grid-2">
+          <div class="field">
+            <label>Tổ phụ trách</label>
+            <select id="aTeam"></select>
+          </div>
+          <div class="field">
+            <label>Quyền bổ sung</label>
+            <label class="check-inline">
+              <input type="checkbox" id="aVanThuPerm" />
+              <span>Kiêm nhiệm quyền Văn thư (nhập &amp; đề xuất lịch họp)</span>
+            </label>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary btn-sm">Lưu tài khoản</button>
       </form>
@@ -895,13 +992,14 @@
     const STATUS_LABEL = { Chua_Lam: 'Chưa làm', Dang_Lam: 'Đang làm', Qua_Han: 'Quá hạn', Hoan_Thanh: 'Hoàn thành' };
     const TYPE_LABEL = { Dinh_Ky: 'Định kỳ', Dot_Xuat: 'Đột xuất', Giao_Viec: 'Giao việc' };
     const MEETING_STATUS_LABEL = {
-      Cho_Phan_Cong: 'Chờ Trưởng CA phân công',
+      Cho_Phan_Cong: 'Chờ Trưởng CA duyệt / phân công',
       Da_Phan_Cong: 'Đã phân công (chờ xác nhận)',
       Da_Xac_Nhan: 'Đã xác nhận tham dự'
     };
     const EVENT_LABEL = {
       LICH_HOP_MOI: 'Lịch họp mới',
-      PHAN_CONG_HOP: 'Phân công dự họp',
+      DE_XUAT_HOP: 'Đề xuất dự họp',
+      PHAN_CONG_HOP: 'Phân công / Duyệt họp',
       XAC_NHAN_HOP: 'Xác nhận dự họp',
       GIAO_NHIEM_VU: 'Giao nhiệm vụ',
       NHAC_NHO: 'Nhắc nhở hạn',
@@ -916,6 +1014,19 @@
     let MEETINGS = [];
     let LOGS = [];
     let ACTIVE_TAB = 'tasks';
+
+    function hasVanThuPerm(u) {
+      if (!u) return false;
+      const role = u.vaiTro || u.vai_tro;
+      const vtFlag = u.coQuyenVanThu === true || u.co_quyen_van_thu === true;
+      return role === 'Van_Thu' || role === 'Admin' || vtFlag;
+    }
+
+    function canAssignTasks(u) {
+      if (!u) return false;
+      const role = u.vaiTro || u.vai_tro;
+      return ['Truong_CA', 'Pho_Phu_Trach', 'To_Truong', 'Admin'].includes(role);
+    }
 
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     if (ONESIGNAL_APP_ID && !ONESIGNAL_APP_ID.startsWith('YOUR_')) {
@@ -1037,7 +1148,8 @@
           username: data.username,
           hoTen: data.ho_ten,
           vaiTro: data.vai_tro,
-          toPhuTrach: data.to_phu_trach || ''
+          toPhuTrach: data.to_phu_trach || '',
+          coQuyenVanThu: data.co_quyen_van_thu === true || data.vai_tro === 'Van_Thu'
         };
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(CURRENT_USER));
 
@@ -1071,6 +1183,7 @@
       const btnNewMeeting = document.getElementById('btnNewMeeting');
       const btnCreateTask = document.getElementById('btnCreateTask');
       const btnRemindAll = document.getElementById('btnRemindAll');
+      const taskCsvBox = document.getElementById('taskCsvBox');
 
       if (!CURRENT_USER) {
         badge.textContent = 'Chưa đăng nhập';
@@ -1079,23 +1192,26 @@
         btnNewMeeting.style.display = 'none';
         btnCreateTask.style.display = 'none';
         btnRemindAll.style.display = 'none';
+        taskCsvBox.style.display = 'none';
         return;
       }
 
       const role = CURRENT_USER.vaiTro;
-      badge.textContent = `${CURRENT_USER.hoTen} (${ROLE_LABEL[role] || role})`;
+      const vtSuffix = (CURRENT_USER.coQuyenVanThu && role !== 'Van_Thu' && role !== 'Admin') ? ' + Văn thư' : '';
+      badge.textContent = `${CURRENT_USER.hoTen} (${ROLE_LABEL[role] || role}${vtSuffix})`;
       tabs.style.display = 'flex';
       btnAdmin.style.display = role === 'Admin' ? 'inline-flex' : 'none';
-      btnNewMeeting.style.display = ['Van_Thu', 'Truong_CA', 'Admin'].includes(role) ? 'inline-flex' : 'none';
-      btnCreateTask.style.display = ['Truong_CA', 'Pho_Phu_Trach', 'To_Truong', 'Admin'].includes(role) ? 'inline-flex' : 'none';
-      btnRemindAll.style.display = ['Truong_CA', 'Pho_Phu_Trach', 'To_Truong', 'Van_Thu', 'Admin'].includes(role) ? 'inline-flex' : 'none';
+      btnNewMeeting.style.display = (hasVanThuPerm(CURRENT_USER) || role === 'Truong_CA') ? 'inline-flex' : 'none';
+      btnCreateTask.style.display = canAssignTasks(CURRENT_USER) ? 'inline-flex' : 'none';
+      btnRemindAll.style.display = (canAssignTasks(CURRENT_USER) || hasVanThuPerm(CURRENT_USER)) ? 'inline-flex' : 'none';
+      taskCsvBox.style.display = canAssignTasks(CURRENT_USER) ? 'block' : 'none';
     }
 
     async function loadAllData(checkAutoRemind = false) {
       if (!CURRENT_USER) return;
 
       const [usersRes, catsRes, tasksRes, meetingsRes, logsRes] = await Promise.all([
-        sb.from('app_users').select('*').eq('trang_thai', 'Hoat_Dong'),
+        sb.from('app_users').select('*').eq('trang_thai', 'Hoat_Dong').order('id', { ascending: true }),
         sb.from('catalogs').select('*').order('id', { ascending: true }),
         sb.from('tasks').select('*').order('han_chot', { ascending: true }),
         sb.from('meetings').select('*').order('thoi_gian_hop', { ascending: true }),
@@ -1104,6 +1220,16 @@
 
       ALL_USERS = usersRes.data || [];
       TEAMS = (catsRes.data || []).filter(c => c.nhom === 'To_Bo_Phan').map(c => c.gia_tri);
+
+      const meFresh = ALL_USERS.find(u => u.id === CURRENT_USER.id);
+      if (meFresh) {
+        CURRENT_USER.hoTen = meFresh.ho_ten;
+        CURRENT_USER.vaiTro = meFresh.vai_tro;
+        CURRENT_USER.toPhuTrach = meFresh.to_phu_trach || '';
+        CURRENT_USER.coQuyenVanThu = meFresh.co_quyen_van_thu === true || meFresh.vai_tro === 'Van_Thu';
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(CURRENT_USER));
+        applyUiPermissions();
+      }
 
       const now = new Date();
       TASKS = (tasksRes.data || []).map(t => {
@@ -1161,14 +1287,14 @@
       const pendingMeetings = MEETINGS.filter(m => m.trang_thai === 'Cho_Phan_Cong');
 
       if (!dueList.length && !overList.length && !pendingMeetings.length) {
-        if (!isAuto) showToast('Hiện không có việc sắp đến hạn, quá hạn hay lịch họp chờ phân công.');
+        if (!isAuto) showToast('Hiện không có việc sắp đến hạn, quá hạn hay lịch họp chờ duyệt.');
         return;
       }
 
       const parts = [];
       if (dueList.length) parts.push(`${dueList.length} việc sắp đến hạn`);
       if (overList.length) parts.push(`${overList.length} việc quá hạn`);
-      if (pendingMeetings.length) parts.push(`${pendingMeetings.length} lịch họp chờ phân công`);
+      if (pendingMeetings.length) parts.push(`${pendingMeetings.length} lịch họp chờ Trưởng CA duyệt`);
 
       const summary = parts.join(', ');
       const topItems = [...overList, ...dueList].slice(0, 2).map(x => `"${x.ten_viec}" (${x.to_phu_trach || x.nguoi_phu_trach || 'Đơn vị'})`).join('; ');
@@ -1409,6 +1535,133 @@
       showToast('Đã giao việc và gửi thông báo tới tất cả cán bộ.');
     }
 
+    function downloadSampleTasksCsv() {
+      const csvRows = [
+        'ten_viec,loai,to_phu_trach,nguoi_phu_trach,muc_do,han_chot,ghi_chu',
+        'Tổng hợp báo cáo tình hình ANTT tuần,Dinh_Ky,Tổ Tham mưu tổng hợp,,Thuong,2026-12-15 15:00,Nộp trước 15h00',
+        'Rà soát biến động nhân khẩu hộ khẩu,Giao_Viec,Tổ Cảnh sát khu vực,,Khan,2026-12-13 17:00,Ưu tiên địa bàn trọng điểm',
+        'Báo cáo đột xuất xử lý vi phạm TTĐT,Dot_Xuat,Tổ Cảnh sát trật tự,,Thuong,2026-12-14 09:00,Kèm số liệu xử phạt'
+      ];
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mau_nhiem_vu_cap_tanthanh.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function normalizeTaskType(raw) {
+      const v = String(raw || '').trim().toLowerCase();
+      if (['dinh_ky', 'định kỳ', 'dinh ky', 'baocaodinhky'].includes(v)) return 'Dinh_Ky';
+      if (['dot_xuat', 'đột xuất', 'dot xuat', 'baocaodotxuat'].includes(v)) return 'Dot_Xuat';
+      return 'Giao_Viec';
+    }
+
+    function normalizeTaskPriority(raw) {
+      const v = String(raw || '').trim().toLowerCase();
+      return ['khan', 'khẩn', 'gap', 'gấp', 'high', 'urgent'].includes(v) ? 'Khan' : 'Thuong';
+    }
+
+    function normalizeDeadline(raw) {
+      const s = String(raw || '').trim();
+      if (s) return s.replace('T', ' ');
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} 15:00`;
+    }
+
+    async function importTasksFromCsv(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !CURRENT_USER) return;
+
+      if (!canAssignTasks(CURRENT_USER)) {
+        showToast('Tài khoản của bạn không có quyền giao/đẩy nhiệm vụ hàng loạt.');
+        event.target.value = '';
+        return;
+      }
+
+      try {
+        let text = await file.text();
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) {
+          showToast('File CSV trống hoặc thiếu dòng dữ liệu nhiệm vụ.');
+          return;
+        }
+
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idxTitle = headers.indexOf('ten_viec') >= 0 ? headers.indexOf('ten_viec') : headers.indexOf('tieu_de');
+        const idxType = headers.indexOf('loai');
+        const idxTeam = headers.indexOf('to_phu_trach');
+        const idxOwner = headers.indexOf('nguoi_phu_trach');
+        const idxPriority = headers.indexOf('muc_do');
+        const idxDeadline = headers.indexOf('han_chot');
+        const idxNote = headers.indexOf('ghi_chu');
+
+        if (idxTitle === -1) {
+          showToast('File CSV cần có cột ten_viec (tên đầu việc).');
+          return;
+        }
+
+        const rowsToInsert = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const tenViec = (cols[idxTitle] || '').trim();
+          if (!tenViec) continue;
+
+          const loai = idxType >= 0 ? normalizeTaskType(cols[idxType]) : 'Giao_Viec';
+          const toPhuTrach = idxTeam >= 0 ? (cols[idxTeam] || '').trim() : '';
+          const nguoiPhuTrach = idxOwner >= 0 ? (cols[idxOwner] || '').trim() : '';
+          const mucDo = idxPriority >= 0 ? normalizeTaskPriority(cols[idxPriority]) : 'Thuong';
+          const hanChot = idxDeadline >= 0 ? normalizeDeadline(cols[idxDeadline]) : normalizeDeadline('');
+          const ghiChu = idxNote >= 0 ? (cols[idxNote] || '').trim() : '';
+
+          rowsToInsert.push({
+            id: `CV-${Date.now()}-${i}`,
+            loai,
+            ten_viec: tenViec,
+            to_phu_trach: toPhuTrach,
+            nguoi_phu_trach: nguoiPhuTrach,
+            muc_do: mucDo,
+            han_chot: hanChot,
+            trang_thai: 'Chua_Lam',
+            tien_do_pct: 0,
+            ghi_chu: ghiChu,
+            cap_nhat_luc: nowStr(),
+            nguoi_giao: CURRENT_USER.hoTen
+          });
+        }
+
+        if (!rowsToInsert.length) {
+          showToast('Không tìm thấy dòng nhiệm vụ hợp lệ nào trong file.');
+          return;
+        }
+
+        const { error } = await sb.from('tasks').insert(rowsToInsert);
+        if (error) throw error;
+
+        await notifyAllUnit(
+          'GIAO_NHIEM_VU',
+          'Giao hàng loạt nhiệm vụ mới — CAP Tân Thành',
+          `${CURRENT_USER.hoTen} đã đẩy lên ${rowsToInsert.length} đầu việc mới từ file CSV (đầu việc: "${rowsToInsert[0].ten_viec}").`,
+          'tasks',
+          rowsToInsert[0].id
+        );
+
+        event.target.value = '';
+        await loadAllData(false);
+        showToast(`Đã đẩy thành công ${rowsToInsert.length} nhiệm vụ từ file CSV.`);
+      } catch (err) {
+        showToast('Lỗi nhập CSV nhiệm vụ: ' + err.message);
+      }
+    }
+
     function openUpdateModal(id) {
       const t = TASKS.find(x => x.id === id);
       if (!t) return;
@@ -1515,6 +1768,7 @@
       showToast(`Đã yêu cầu chỉnh sửa lại (lần ${nextEdits}) và thông báo tất cả.`);
     }
 
+    // ================= PHÂN HỆ 2: LỊCH HỌP & HỘI NGHỊ =================
     function renderMeetingDashboardAndList() {
       const pending = MEETINGS.filter(m => m.trang_thai === 'Cho_Phan_Cong');
       const assigned = MEETINGS.filter(m => m.trang_thai === 'Da_Phan_Cong');
@@ -1566,11 +1820,12 @@
       const list = MEETINGS.filter(m => {
         if (stVal !== 'ALL' && m.trang_thai !== stVal) return false;
         const attendees = Array.isArray(m.nguoi_du_hop) ? m.nguoi_du_hop : [];
+        const proposals = Array.isArray(m.de_xuat_du_hop) ? m.de_xuat_du_hop : [];
         if (scopeVal === 'MINE' && CURRENT_USER) {
-          const isMine = attendees.includes(CURRENT_USER.hoTen) || m.nguoi_nhap === CURRENT_USER.hoTen || CURRENT_USER.vaiTro === 'Truong_CA';
+          const isMine = attendees.includes(CURRENT_USER.hoTen) || proposals.includes(CURRENT_USER.hoTen) || m.nguoi_nhap === CURRENT_USER.hoTen || CURRENT_USER.vaiTro === 'Truong_CA';
           if (!isMine) return false;
         }
-        if (kw && !`${m.so_giay_moi} ${m.tieu_de} ${m.co_quan_moi} ${m.dia_diem} ${attendees.join(', ')}`.toLowerCase().includes(kw)) return false;
+        if (kw && !`${m.so_giay_moi} ${m.tieu_de} ${m.co_quan_moi} ${m.dia_diem} ${attendees.join(', ')} ${proposals.join(', ')}`.toLowerCase().includes(kw)) return false;
         return true;
       });
 
@@ -1581,10 +1836,19 @@
       }
 
       box.innerHTML = list.map(m => {
+        const proposals = Array.isArray(m.de_xuat_du_hop) ? m.de_xuat_du_hop : [];
         const attendees = Array.isArray(m.nguoi_du_hop) ? m.nguoi_du_hop : [];
         const confMap = m.xac_nhan_json || {};
         const isTruongCa = CURRENT_USER && CURRENT_USER.vaiTro === 'Truong_CA';
+        const isVanThu = hasVanThuPerm(CURRENT_USER);
         const isAssignedToMe = CURRENT_USER && attendees.includes(CURRENT_USER.hoTen);
+
+        const proposalHtml = proposals.length
+          ? `<div style="margin-bottom:6px;">
+              <div style="font-size:12px; font-weight:700; margin-bottom:4px; color:#1e40af;">Văn thư đề xuất thành phần dự họp:</div>
+              <div class="attendee-list">${proposals.map(name => `<span class="att-chip proposal">${escapeHtml(name)}</span>`).join('')}</div>
+            </div>`
+          : '';
 
         const attHtml = attendees.length
           ? `<div class="attendee-list">${attendees.map(name => {
@@ -1593,7 +1857,7 @@
               if (info.trangThai === 'Tham_Du') return `<span class="att-chip ok">${escapeHtml(name)} — Đã xác nhận dự</span>`;
               return `<span class="att-chip absent">${escapeHtml(name)} — Báo vắng${info.lyDo ? ': ' + escapeHtml(info.lyDo) : ''}</span>`;
             }).join('')}</div>`
-          : `<div class="field-hint" style="margin:0;">Chưa phân công người dự họp.</div>`;
+          : `<div class="field-hint" style="margin:0;">Chưa có quyết định phân công chính thức của Trưởng Công an.</div>`;
 
         return `
           <article class="task-card ${escapeHtml(m.trang_thai)}">
@@ -1611,21 +1875,33 @@
               <span><strong>Văn thư nhập:</strong> ${escapeHtml(m.nguoi_nhap)}</span>
             </div>
             ${m.noi_dung_tom_tat ? `<div class="eval-line"><span><strong>Nội dung / Tài liệu:</strong> ${escapeHtml(m.noi_dung_tom_tat)}</span></div>` : ''}
+            ${proposalHtml}
             ${m.ghi_chu_chi_dao ? `<div class="eval-line" style="background:#fffbeb; border-color:#fde68a;"><span><strong>Chỉ đạo của Trưởng Công an:</strong> ${escapeHtml(m.ghi_chu_chi_dao)}</span></div>` : ''}
             <div>
-              <div style="font-size:12px; font-weight:700; margin-bottom:5px; color:#334155;">Thành phần được phân công dự họp &amp; Tình trạng xác nhận:</div>
+              <div style="font-size:12px; font-weight:700; margin-bottom:5px; color:#334155;">Thành phần chính thức dự họp &amp; Tình trạng xác nhận:</div>
               ${attHtml}
             </div>
             <div class="task-foot">
               <span>Cập nhật lúc: ${escapeHtml(m.cap_nhat_luc)}</span>
               <div class="card-btns">
-                ${isTruongCa ? `<button class="btn btn-primary btn-sm" onclick="openAssignMeetingModal('${escapeHtml(m.id)}')">${attendees.length ? 'Phân công lại' : 'Phân công dự họp'}</button>` : ''}
+                ${(isVanThu && m.trang_thai === 'Cho_Phan_Cong') ? `<button class="btn btn-soft btn-sm" onclick="openProposalModal('${escapeHtml(m.id)}')">Sửa đề xuất dự họp</button>` : ''}
+                ${isTruongCa ? `<button class="btn btn-primary btn-sm" onclick="openAssignMeetingModal('${escapeHtml(m.id)}')">${attendees.length ? 'Điều chỉnh phân công' : 'Xác nhận / Phân công dự họp'}</button>` : ''}
                 ${isAssignedToMe ? `<button class="btn btn-ok btn-sm" onclick="openConfirmMeetingModal('${escapeHtml(m.id)}')">Xác nhận tham dự</button>` : ''}
               </div>
             </div>
           </article>
         `;
       }).join('');
+    }
+
+    function buildCandidateCheckboxes(containerId, className, selectedList) {
+      const candidates = ALL_USERS.filter(u => u.vai_tro !== 'Admin');
+      document.getElementById(containerId).innerHTML = candidates.map(u => `
+        <label class="coord-item">
+          <input type="checkbox" class="${className}" value="${escapeHtml(u.ho_ten)}" ${selectedList.includes(u.ho_ten) ? 'checked' : ''} />
+          <span>${escapeHtml(u.ho_ten)} <small style="color:#64748b;">(${escapeHtml(ROLE_LABEL[u.vai_tro] || u.vai_tro)})</small></span>
+        </label>
+      `).join('');
     }
 
     function openMeetingCreateModal() {
@@ -1638,6 +1914,7 @@
       const d = new Date();
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
       document.getElementById('mcThoiGian').value = d.toISOString().slice(0, 16);
+      buildCandidateCheckboxes('mcProposalBox', 'mcPropCb', []);
       document.getElementById('meetingCreateModal').classList.add('show');
     }
 
@@ -1650,6 +1927,7 @@
         const coQuanMoi = document.getElementById('mcCoQuanMoi').value.trim();
         const thoiGianHop = document.getElementById('mcThoiGian').value.replace('T', ' ');
         const diaDiem = document.getElementById('mcDiaDiem').value.trim();
+        const proposedNames = [...document.querySelectorAll('.mcPropCb:checked')].map(el => el.value);
         const id = 'HOP-' + Date.now();
 
         const { error } = await sb.from('meetings').insert({
@@ -1663,16 +1941,21 @@
           noi_dung_tom_tat: document.getElementById('mcNoiDung').value.trim(),
           nguoi_nhap: CURRENT_USER.hoTen,
           trang_thai: 'Cho_Phan_Cong',
+          de_xuat_du_hop: proposedNames,
           nguoi_du_hop: [],
           xac_nhan_json: {},
           cap_nhat_luc: nowStr()
         });
         if (error) throw error;
 
+        const propText = proposedNames.length
+          ? ` Đề xuất thành phần dự họp: ${proposedNames.join(', ')}. Kính trình Trưởng Công an xác nhận/phân công.`
+          : ' Kính trình Trưởng Công an phân công thành phần dự họp.';
+
         await notifyAllUnit(
           'LICH_HOP_MOI',
-          'Lịch họp mới — CAP Tân Thành',
-          `${CURRENT_USER.hoTen} cập nhật giấy mời từ ${coQuanMoi}: "${tieuDe}" lúc ${thoiGianHop} tại ${diaDiem}.`,
+          'Lịch họp mới & Đề xuất dự họp — CAP Tân Thành',
+          `${CURRENT_USER.hoTen} nhập giấy mời từ ${coQuanMoi}: "${tieuDe}" (${thoiGianHop} tại ${diaDiem}).${propText}`,
           'meetings',
           id
         );
@@ -1680,7 +1963,52 @@
         closeModal('meetingCreateModal');
         await loadAllData(false);
         switchModule('meetings');
-        showToast('Đã lưu giấy mời họp và gửi thông báo tới tất cả cán bộ.');
+        showToast('Đã lưu giấy mời, đề xuất dự họp và gửi thông báo tới Trưởng Công an.');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openProposalModal(id) {
+      const m = MEETINGS.find(x => x.id === id);
+      if (!m || !hasVanThuPerm(CURRENT_USER)) return;
+      document.getElementById('mpId').value = m.id;
+      document.getElementById('mpTitle').textContent = m.tieu_de;
+      document.getElementById('mpInfo').textContent = `${m.co_quan_moi} • Thời gian: ${m.thoi_gian_hop} • Địa điểm: ${m.dia_diem}`;
+      const prevProps = Array.isArray(m.de_xuat_du_hop) ? m.de_xuat_du_hop : [];
+      buildCandidateCheckboxes('mpBox', 'mpPropCb', prevProps);
+      document.getElementById('meetingProposalModal').classList.add('show');
+    }
+
+    async function submitUpdateProposal(e) {
+      e.preventDefault();
+      const id = document.getElementById('mpId').value;
+      const m = MEETINGS.find(x => x.id === id);
+      if (!m) return;
+
+      const btn = document.getElementById('btnSaveProposal');
+      btn.disabled = true;
+      try {
+        const proposedNames = [...document.querySelectorAll('.mpPropCb:checked')].map(el => el.value);
+        const { error } = await sb.from('meetings').update({
+          de_xuat_du_hop: proposedNames,
+          cap_nhat_luc: nowStr()
+        }).eq('id', id);
+        if (error) throw error;
+
+        await notifyAllUnit(
+          'DE_XUAT_HOP',
+          'Văn thư đề xuất thành phần dự họp',
+          `${CURRENT_USER.hoTen} cập nhật đề xuất dự họp "${m.tieu_de}": ${proposedNames.length ? proposedNames.join(', ') : 'Chưa chọn'}. Kính trình Trưởng Công an duyệt.`,
+          'meetings',
+          id
+        );
+
+        closeModal('meetingProposalModal');
+        await loadAllData(false);
+        showToast('Đã cập nhật đề xuất thành phần dự họp.');
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1697,16 +2025,58 @@
       document.getElementById('maInfo').textContent = `${m.co_quan_moi} • Thời gian: ${m.thoi_gian_hop} • Địa điểm: ${m.dia_diem}`;
       document.getElementById('maNote').value = m.ghi_chu_chi_dao || '';
 
-      const selected = Array.isArray(m.nguoi_du_hop) ? m.nguoi_du_hop : [];
-      const candidates = ALL_USERS.filter(u => u.vai_tro !== 'Admin');
-      document.getElementById('maAttendeesBox').innerHTML = candidates.map(u => `
-        <label class="coord-item">
-          <input type="checkbox" class="maAttCb" value="${escapeHtml(u.ho_ten)}" ${selected.includes(u.ho_ten) ? 'checked' : ''} />
-          <span>${escapeHtml(u.ho_ten)} <small style="color:#64748b;">(${escapeHtml(ROLE_LABEL[u.vai_tro] || u.vai_tro)})</small></span>
-        </label>
-      `).join('');
+      const proposals = Array.isArray(m.de_xuat_du_hop) ? m.de_xuat_du_hop : [];
+      const currentAssigned = Array.isArray(m.nguoi_du_hop) ? m.nguoi_du_hop : [];
+      const preChecked = currentAssigned.length ? currentAssigned : proposals;
 
+      const propBanner = document.getElementById('maProposalBanner');
+      if (proposals.length) {
+        propBanner.style.display = 'flex';
+        propBanner.innerHTML = `<span><strong>Văn thư đề xuất dự họp:</strong> ${escapeHtml(proposals.join(', '))}</span>`;
+      } else {
+        propBanner.style.display = 'none';
+      }
+
+      buildCandidateCheckboxes('maAttendeesBox', 'maAttCb', preChecked);
       document.getElementById('meetingAssignModal').classList.add('show');
+    }
+
+    async function truongCaDirectAttend() {
+      if (CURRENT_USER.vaiTro !== 'Truong_CA') return;
+      const id = document.getElementById('maId').value;
+      const m = MEETINGS.find(x => x.id === id);
+      if (!m) return;
+
+      const note = document.getElementById('maNote').value.trim();
+      const confMap = { ...(m.xac_nhan_json || {}) };
+      confMap[CURRENT_USER.hoTen] = {
+        trangThai: 'Tham_Du',
+        lyDo: 'Trưởng Công an trực tiếp dự họp',
+        thoiGian: nowStr()
+      };
+
+      const { error } = await sb.from('meetings').update({
+        nguoi_du_hop: [CURRENT_USER.hoTen],
+        xac_nhan_json: confMap,
+        ghi_chu_chi_dao: note || 'Trưởng Công an trực tiếp tham dự',
+        nguoi_phan_cong: CURRENT_USER.hoTen,
+        trang_thai: 'Da_Xac_Nhan',
+        cap_nhat_luc: nowStr()
+      }).eq('id', id);
+
+      if (error) { showToast(error.message); return; }
+
+      await notifyAllUnit(
+        'XAC_NHAN_HOP',
+        'Trưởng Công an xác nhận dự họp',
+        `${CURRENT_USER.hoTen} xác nhận trực tiếp tham dự cuộc họp "${m.tieu_de}" (${m.thoi_gian_hop} tại ${m.dia_diem}).`,
+        'meetings',
+        id
+      );
+
+      closeModal('meetingAssignModal');
+      await loadAllData(false);
+      showToast('Đã xác nhận Trưởng Công an trực tiếp dự họp.');
     }
 
     async function submitAssignMeeting(e) {
@@ -1727,26 +2097,40 @@
       btn.disabled = true;
       try {
         const note = document.getElementById('maNote').value.trim();
+        const confMap = { ...(m.xac_nhan_json || {}) };
+
+        if (selectedNames.includes(CURRENT_USER.hoTen)) {
+          confMap[CURRENT_USER.hoTen] = {
+            trangThai: 'Tham_Du',
+            lyDo: 'Trưởng Công an xác nhận dự họp',
+            thoiGian: nowStr()
+          };
+        }
+
+        const allConfirmed = selectedNames.every(name => confMap[name] && confMap[name].trangThai === 'Tham_Du');
+        const nextStatus = allConfirmed ? 'Da_Xac_Nhan' : 'Da_Phan_Cong';
+
         const { error } = await sb.from('meetings').update({
           nguoi_du_hop: selectedNames,
+          xac_nhan_json: confMap,
           ghi_chu_chi_dao: note,
           nguoi_phan_cong: CURRENT_USER.hoTen,
-          trang_thai: 'Da_Phan_Cong',
+          trang_thai: nextStatus,
           cap_nhat_luc: nowStr()
         }).eq('id', id);
         if (error) throw error;
 
         await notifyAllUnit(
           'PHAN_CONG_HOP',
-          'Phân công dự họp — CAP Tân Thành',
-          `Trưởng Công an phân công ${selectedNames.join(', ')} dự họp "${m.tieu_de}" (${m.thoi_gian_hop} tại ${m.dia_diem}).`,
+          'Xác nhận / Phân công dự họp — CAP Tân Thành',
+          `Trưởng Công an duyệt thành phần dự họp "${m.tieu_de}" (${m.thoi_gian_hop} tại ${m.dia_diem}): ${selectedNames.join(', ')}.`,
           'meetings',
           id
         );
 
         closeModal('meetingAssignModal');
         await loadAllData(false);
-        showToast('Đã phân công dự họp và gửi thông báo tới tất cả cán bộ.');
+        showToast('Đã xác nhận / phân công dự họp và gửi thông báo tới tất cả cán bộ.');
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1847,22 +2231,41 @@
       `).join('');
     }
 
+    // ================= QUẢN TRỊ ADMIN & NHẬP CSV =================
     function openAdminModal() {
       if (!CURRENT_USER || CURRENT_USER.vaiTro !== 'Admin') return;
       document.getElementById('aTeam').innerHTML = '<option value="">-- Chọn tổ --</option>' +
         TEAMS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-      document.getElementById('adminUsersTbody').innerHTML = ALL_USERS.map(u => `
-        <tr>
-          <td><strong>${escapeHtml(u.ho_ten)}</strong></td>
-          <td><span class="badge">${escapeHtml(ROLE_LABEL[u.vai_tro] || u.vai_tro)}</span></td>
-          <td><code>${escapeHtml(u.username)}</code></td>
-          <td>${escapeHtml(u.to_phu_trach || '—')}</td>
-          <td>
-            <button type="button" class="btn btn-sm" onclick="editUser('${escapeHtml(u.id)}')">Sửa</button>
-          </td>
-        </tr>
-      `).join('');
+      document.getElementById('adminUsersTbody').innerHTML = ALL_USERS.map(u => {
+        const isSelf = u.id === CURRENT_USER.id || u.username.toLowerCase() === 'admin';
+        const vtBadge = (u.co_quyen_van_thu && u.vai_tro !== 'Van_Thu' && u.vai_tro !== 'Admin')
+          ? ' <span class="badge vt-tag">+ Quyền Văn thư</span>'
+          : '';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(u.ho_ten)}</strong></td>
+            <td><span class="badge">${escapeHtml(ROLE_LABEL[u.vai_tro] || u.vai_tro)}</span>${vtBadge}</td>
+            <td><code>${escapeHtml(u.username)}</code></td>
+            <td>${escapeHtml(u.to_phu_trach || '—')}</td>
+            <td>
+              <div class="card-btns">
+                <button type="button" class="btn btn-sm" onclick="editUser('${escapeHtml(u.id)}')">Sửa</button>
+                ${!isSelf ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUser('${escapeHtml(u.id)}')">Xóa</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      onAdminRoleChange();
       document.getElementById('adminModal').classList.add('show');
+    }
+
+    function onAdminRoleChange() {
+      const role = document.getElementById('aRole').value;
+      const cb = document.getElementById('aVanThuPerm');
+      if (role === 'Van_Thu' || role === 'Admin') {
+        cb.checked = true;
+      }
     }
 
     function editUser(id) {
@@ -1873,6 +2276,28 @@
       document.getElementById('aPass').value = '';
       document.getElementById('aRole').value = u.vai_tro;
       document.getElementById('aTeam').value = u.to_phu_trach || '';
+      document.getElementById('aVanThuPerm').checked = u.co_quyen_van_thu === true || u.vai_tro === 'Van_Thu' || u.vai_tro === 'Admin';
+    }
+
+    async function deleteUser(id) {
+      if (!CURRENT_USER || CURRENT_USER.vaiTro !== 'Admin') return;
+      const u = ALL_USERS.find(x => x.id === id);
+      if (!u) return;
+      if (u.id === CURRENT_USER.id || u.username.toLowerCase() === 'admin') {
+        showToast('Không thể xóa tài khoản quản trị mặc định đang sử dụng.');
+        return;
+      }
+      if (!confirm(`Xác nhận xóa tài khoản "${u.ho_ten}" (${u.username}) khỏi hệ thống?`)) return;
+
+      const { error } = await sb.from('app_users').delete().eq('id', id);
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+
+      await loadAllData(false);
+      openAdminModal();
+      showToast(`Đã xóa tài khoản ${u.ho_ten} (${u.username}).`);
     }
 
     async function submitAdminUser(e) {
@@ -1882,10 +2307,16 @@
       const pass = document.getElementById('aPass').value.trim();
       const vaiTro = document.getElementById('aRole').value;
       const toPhuTrach = ['Admin', 'Truong_CA'].includes(vaiTro) ? '' : document.getElementById('aTeam').value;
+      const coQuyenVanThu = document.getElementById('aVanThuPerm').checked || vaiTro === 'Van_Thu' || vaiTro === 'Admin';
 
       const existing = ALL_USERS.find(u => u.username.toLowerCase() === username.toLowerCase());
       if (existing) {
-        const updateObj = { ho_ten: hoTen, vai_tro: vaiTro, to_phu_trach: toPhuTrach };
+        const updateObj = {
+          ho_ten: hoTen,
+          vai_tro: vaiTro,
+          to_phu_trach: toPhuTrach,
+          co_quyen_van_thu: coQuyenVanThu
+        };
         if (pass) updateObj.password_hash = await sha256Hex(pass);
         const { error } = await sb.from('app_users').update(updateObj).eq('id', existing.id);
         if (error) { showToast(error.message); return; }
@@ -1897,6 +2328,7 @@
           password_hash: await sha256Hex(pass || '123456'),
           vai_tro: vaiTro,
           to_phu_trach: toPhuTrach,
+          co_quyen_van_thu: coQuyenVanThu,
           trang_thai: 'Hoat_Dong'
         });
         if (error) { showToast(error.message); return; }
@@ -1906,6 +2338,122 @@
       await loadAllData(false);
       openAdminModal();
       showToast(`Đã lưu tài khoản ${username}.`);
+    }
+
+    function downloadSampleCsv() {
+      const csvRows = [
+        'username,ho_ten,vai_tro,to_phu_trach,co_quyen_van_thu,mat_khau',
+        'truongcap,Trưởng Công an phường Tân Thành,Truong_CA,,false,123456',
+        'phophutrach1,Phó Trưởng Công an 1,Pho_Phu_Trach,Tổ Tham mưu tổng hợp,true,123456',
+        'totruongcskv,Tổ trưởng Cảnh sát khu vực,To_Truong,Tổ Cảnh sát khu vực,false,123456',
+        'vanthu1,Cán bộ Văn thư,Van_Thu,Tổ Tham mưu tổng hợp,true,123456',
+        'canbo2,Nguyễn Văn A,Can_Bo,Tổ Cảnh sát trật tự,false,123456'
+      ];
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mau_tai_khoan_cap_tanthanh.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if ((ch === ',' || ch === ';') && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    async function importUsersFromCsv(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !CURRENT_USER || CURRENT_USER.vaiTro !== 'Admin') return;
+
+      try {
+        let text = await file.text();
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) {
+          showToast('File CSV trống hoặc thiếu dòng dữ liệu.');
+          return;
+        }
+
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idxUser = headers.indexOf('username');
+        const idxName = headers.indexOf('ho_ten');
+        const idxRole = headers.indexOf('vai_tro');
+        const idxTeam = headers.indexOf('to_phu_trach');
+        const idxVt = headers.indexOf('co_quyen_van_thu');
+        const idxPass = headers.indexOf('mat_khau');
+
+        if (idxUser === -1 || idxName === -1 || idxRole === -1) {
+          showToast('File CSV cần có tối thiểu 3 cột: username, ho_ten, vai_tro.');
+          return;
+        }
+
+        const rowsToUpsert = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const username = (cols[idxUser] || '').trim();
+          const hoTen = (cols[idxName] || '').trim();
+          const vaiTro = (cols[idxRole] || 'Can_Bo').trim();
+          if (!username || !hoTen) continue;
+
+          const toPhuTrach = idxTeam >= 0 ? (cols[idxTeam] || '').trim() : '';
+          const rawVt = idxVt >= 0 ? (cols[idxVt] || '').trim().toLowerCase() : '';
+          const coQuyenVanThu = ['true', '1', 'co', 'có', 'yes'].includes(rawVt) || vaiTro === 'Van_Thu' || vaiTro === 'Admin';
+          const rawPass = (idxPass >= 0 && cols[idxPass]) ? cols[idxPass].trim() : '123456';
+          const passwordHash = await sha256Hex(rawPass);
+
+          const existing = ALL_USERS.find(u => u.username.toLowerCase() === username.toLowerCase());
+          rowsToUpsert.push({
+            id: existing ? existing.id : `U-${Date.now()}-${i}`,
+            username,
+            ho_ten: hoTen,
+            password_hash: passwordHash,
+            vai_tro: vaiTro,
+            to_phu_trach: ['Admin', 'Truong_CA'].includes(vaiTro) ? '' : toPhuTrach,
+            co_quyen_van_thu: coQuyenVanThu,
+            trang_thai: 'Hoat_Dong'
+          });
+        }
+
+        if (!rowsToUpsert.length) {
+          showToast('Không tìm thấy dòng tài khoản hợp lệ nào trong file.');
+          return;
+        }
+
+        const { error } = await sb.from('app_users').upsert(rowsToUpsert, { onConflict: 'username' });
+        if (error) throw error;
+
+        event.target.value = '';
+        await loadAllData(false);
+        openAdminModal();
+        showToast(`Đã nhập/cập nhật thành công ${rowsToUpsert.length} tài khoản từ file CSV.`);
+      } catch (err) {
+        showToast('Lỗi nhập CSV: ' + err.message);
+      }
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
