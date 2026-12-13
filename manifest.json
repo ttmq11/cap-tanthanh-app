@@ -1,0 +1,8 @@
+{
+  "name": "Quản lý nhiệm vụ & Lịch họp CAP Tân Thành",
+  "short_name": "CAP Tân Thành",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f294a",
+  "theme_color": "#0f294a"
+}

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Phần mềm theo dõi nhiệm vụ &amp; Lịch họp — Công an phường Tân Thành</title>
+  <link rel="manifest" href="/manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
@@ -182,7 +183,7 @@
 
     .charts-grid {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
+      grid-template-columns: 1fr 1.45fr;
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -201,16 +202,42 @@
       justify-content: space-between;
       align-items: center;
     }
-    .legend-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-    .legend-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 4px; }
-    .team-bars { display: grid; gap: 8px; }
-    .team-bar-row { font-size: 12px; }
-    .team-bar-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; font-weight: 600; }
-    .stack-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
-    .seg-done { background: var(--ok); height: 100%; }
-    .seg-doing { background: var(--warn); height: 100%; }
-    .seg-due { background: var(--due); height: 100%; }
-    .seg-overdue { background: var(--danger); height: 100%; }
+
+    .staff-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mini-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+    .mini-stat span { display: block; color: var(--muted); font-weight: 600; }
+    .mini-stat strong { font-size: 15px; color: var(--navy); }
+    .mini-stat.doing strong { color: var(--warn); }
+    .mini-stat.done strong { color: var(--ok); }
+    .mini-stat.over strong { color: var(--danger); }
+
+    .staff-table-wrap { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table.staff-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.staff-table th, table.staff-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    table.staff-table th { background: #f8fafc; font-weight: 700; color: var(--navy); position: sticky; top: 0; z-index: 1; }
+
+    .kpi-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .kpi-high { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .kpi-mid { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .kpi-low { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
     .csv-box {
       background: var(--card);
@@ -421,7 +448,7 @@
     table.admin-table th { background: #f8fafc; font-weight: 700; }
 
     @media (max-width: 900px) {
-      .kpis, .kpis-4 { grid-template-columns: repeat(2, 1fr); }
+      .kpis, .kpis-4, .staff-summary-strip { grid-template-columns: repeat(2, 1fr); }
       .charts-grid, .filters, .filters-3, .grid-2, .coord-box { grid-template-columns: 1fr; }
     }
   </style>
@@ -504,14 +531,23 @@
           <div id="statusChartBox"></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title"><span>Biểu đồ theo dõi theo Tổ / Bộ phận</span></div>
-          <div class="legend-row">
-            <span><i class="legend-dot" style="background:var(--ok);"></i>Hoàn thành</span>
-            <span><i class="legend-dot" style="background:var(--warn);"></i>Đang làm</span>
-            <span><i class="legend-dot" style="background:var(--due);"></i>Sắp đến hạn</span>
-            <span><i class="legend-dot" style="background:var(--danger);"></i>Quá hạn</span>
+          <div class="chart-title" style="flex-wrap:wrap; gap:8px;">
+            <span>Tiến độ &amp; KPI của CBCS, Phó Trưởng CA</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <select id="staffOrgFilter" onchange="renderStaffProgressPanel()" style="padding:5px 8px; border:1px solid var(--border); border-radius:7px; font-size:12px; font-weight:600; background:#fff;">
+                <option value="ALL">Tất cả (kèm Phó Trưởng CA)</option>
+                <option value="PHO_TRUONG">Phó Trưởng Công an</option>
+              </select>
+              <select id="staffSortOrder" onchange="renderStaffProgressPanel()" style="padding:5px 8px; border:1px solid var(--border); border-radius:7px; font-size:12px; font-weight:600; background:#fff;">
+                <option value="KPI_DESC">KPI cao → thấp (khen thưởng)</option>
+                <option value="KPI_ASC">KPI thấp → cao (cần đôn đốc)</option>
+                <option value="DONE_DESC">Hoàn thành nhiều nhất</option>
+                <option value="OVERDUE_DESC">Quá hạn nhiều nhất</option>
+              </select>
+              <button type="button" class="btn btn-ok btn-sm" onclick="exportStaffKpiCsv()" title="Xuất bảng xếp hạng KPI hiện tại ra file CSV">Xuất KPI (.csv)</button>
+            </div>
           </div>
-          <div id="teamChartBox" class="team-bars"></div>
+          <div id="staffProgressBox"></div>
         </div>
       </section>
 
@@ -1013,6 +1049,7 @@
     let TASKS = [];
     let MEETINGS = [];
     let LOGS = [];
+    let LAST_STAFF_RANKING = [];
     let ACTIVE_TAB = 'tasks';
 
     function hasVanThuPerm(u) {
@@ -1219,7 +1256,11 @@
       ]);
 
       ALL_USERS = usersRes.data || [];
-      TEAMS = (catsRes.data || []).filter(c => c.nhom === 'To_Bo_Phan').map(c => c.gia_tri);
+      TEAMS = [...new Set(
+        (catsRes.data || [])
+          .filter(c => c.nhom === 'To_Bo_Phan' && c.gia_tri)
+          .map(c => c.gia_tri.trim())
+      )];
 
       const meFresh = ALL_USERS.find(u => u.id === CURRENT_USER.id);
       if (meFresh) {
@@ -1351,8 +1392,226 @@
       renderTasks();
     }
 
+    function computeStaffKpiScore(tasksOfPerson) {
+      const total = tasksOfPerson.length;
+      if (!total) return 0;
+
+      const doneCount = tasksOfPerson.filter(t => t.trang_thai === 'Hoan_Thanh').length;
+      const overdueCount = tasksOfPerson.filter(t => t.trang_thai === 'Qua_Han').length;
+      const onTimeDone = tasksOfPerson.filter(t => {
+        if (t.trang_thai !== 'Hoan_Thanh') return false;
+        if (!t.hoan_thanh_luc || !t.han_chot) return true;
+        return new Date(String(t.hoan_thanh_luc).replace(' ', 'T')) <= new Date(String(t.han_chot).replace(' ', 'T'));
+      }).length;
+
+      const avgProgress = tasksOfPerson.reduce((s, t) => s + Number(t.tien_do_pct || 0), 0) / total;
+      const completionRate = (doneCount / total) * 100;
+      const timelinessRate = doneCount > 0 ? (onTimeDone / doneCount) * 100 : 100;
+      const overduePenalty = (overdueCount / total) * 25;
+
+      const rawScore = completionRate * 0.5 + avgProgress * 0.3 + timelinessRate * 0.2 - overduePenalty;
+      return Math.max(0, Math.min(100, Math.round(rawScore * 10) / 10));
+    }
+
+    function syncStaffOrgDropdown() {
+      const sel = document.getElementById('staffOrgFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const options = [
+        '<option value="ALL">Tất cả (kèm Phó Trưởng CA)</option>',
+        '<option value="PHO_TRUONG">Phó Trưởng Công an</option>',
+        ...TEAMS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
+      ];
+      sel.innerHTML = options.join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function renderStaffProgressPanel() {
+      const box = document.getElementById('staffProgressBox');
+      if (!box) return;
+      syncStaffOrgDropdown();
+
+      const orgVal = document.getElementById('staffOrgFilter')?.value || 'ALL';
+      const sortVal = document.getElementById('staffSortOrder')?.value || 'KPI_DESC';
+
+      const seenNames = new Set();
+      const baseUsers = ALL_USERS.filter(u => {
+        if (u.vai_tro === 'Admin' || !u.ho_ten) return false;
+        const key = u.ho_ten.trim().toLowerCase();
+        if (seenNames.has(key)) return false;
+        seenNames.add(key);
+        return true;
+      });
+
+      const filteredUsers = baseUsers.filter(u => {
+        const isDeputy = u.vai_tro === 'Pho_Phu_Trach' || /phó\s*trưởng/i.test(u.ho_ten || '');
+        if (orgVal === 'PHO_TRUONG') return isDeputy;
+        if (orgVal === 'ALL') return true;
+        return isDeputy || (u.to_phu_trach || '').trim() === orgVal;
+      });
+
+      const rowsData = filteredUsers.map(u => {
+        const isDeputy = u.vai_tro === 'Pho_Phu_Trach' || /phó\s*trưởng/i.test(u.ho_ten || '');
+        const mine = TASKS.filter(t => t.nguoi_phu_trach === u.ho_ten);
+        const assignedCount = mine.length;
+        const doingCount = mine.filter(t => t.trang_thai === 'Dang_Lam' || t.trang_thai === 'Chua_Lam').length;
+        const doneCount = mine.filter(t => t.trang_thai === 'Hoan_Thanh').length;
+        const overdueCount = mine.filter(t => t.trang_thai === 'Qua_Han').length;
+        const avgPct = assignedCount > 0
+          ? Math.round(mine.reduce((s, t) => s + Number(t.tien_do_pct || 0), 0) / assignedCount)
+          : 0;
+        const kpiScore = computeStaffKpiScore(mine);
+
+        return {
+          u,
+          isDeputy,
+          assignedCount,
+          doingCount,
+          doneCount,
+          overdueCount,
+          avgPct,
+          kpiScore
+        };
+      });
+
+      rowsData.sort((a, b) => {
+        if (sortVal === 'KPI_ASC') return a.kpiScore - b.kpiScore;
+        if (sortVal === 'DONE_DESC') return b.doneCount - a.doneCount || b.kpiScore - a.kpiScore;
+        if (sortVal === 'OVERDUE_DESC') return b.overdueCount - a.overdueCount || a.kpiScore - b.kpiScore;
+        return b.kpiScore - a.kpiScore || b.doneCount - a.doneCount;
+      });
+
+      LAST_STAFF_RANKING = rowsData;
+
+      const sumAssigned = rowsData.reduce((s, r) => s + r.assignedCount, 0);
+      const sumDoing = rowsData.reduce((s, r) => s + r.doingCount, 0);
+      const sumDone = rowsData.reduce((s, r) => s + r.doneCount, 0);
+      const sumOverdue = rowsData.reduce((s, r) => s + r.overdueCount, 0);
+
+      const summaryHtml = `
+        <div class="staff-summary-strip">
+          <div class="mini-stat"><span>Được giao</span><strong>${sumAssigned}</strong></div>
+          <div class="mini-stat doing"><span>Đang thực hiện</span><strong>${sumDoing}</strong></div>
+          <div class="mini-stat done"><span>Hoàn thành</span><strong>${sumDone}</strong></div>
+          <div class="mini-stat over"><span>Quá hạn</span><strong>${sumOverdue}</strong></div>
+        </div>
+      `;
+
+      const tableRows = rowsData.map((r, idx) => {
+        const kpiClass = r.kpiScore >= 85 ? 'kpi-high' : (r.kpiScore >= 60 ? 'kpi-mid' : 'kpi-low');
+        const roleTag = r.isDeputy
+          ? '<span class="badge" style="background:#fef3c7;color:#92400e;">Phó Trưởng CA</span> '
+          : '';
+        return `
+          <tr>
+            <td>
+              <div><strong>#${idx + 1} ${escapeHtml(r.u.ho_ten)}</strong></div>
+              <div style="font-size:11px;color:var(--muted);">${roleTag}${escapeHtml(r.u.to_phu_trach || 'Ban Chỉ huy / Đơn vị')}</div>
+            </td>
+            <td>
+              <div><strong>${r.assignedCount}</strong> giao • <span style="color:var(--warn);font-weight:700;">${r.doingCount}</span> đang làm</div>
+              <div style="font-size:11px;"><span style="color:var(--ok);font-weight:700;">${r.doneCount}</span> xong • <span style="color:var(--danger);font-weight:700;">${r.overdueCount}</span> quá hạn • <strong>${r.avgPct}%</strong></div>
+            </td>
+            <td><span class="kpi-pill ${kpiClass}">${r.kpiScore} điểm</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      box.innerHTML = summaryHtml + `
+        <div class="staff-table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th>Cán bộ / Lãnh đạo</th>
+                <th>Tiến độ nhiệm vụ</th>
+                <th>KPI</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows || '<tr><td colspan="3">Không có cán bộ nào trong bộ lọc này.</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function csvEscapeCell(val) {
+      const s = String(val ?? '');
+      if (/[",;
+]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function exportStaffKpiCsv() {
+      if (!LAST_STAFF_RANKING || !LAST_STAFF_RANKING.length) {
+        showToast('Chưa có dữ liệu xếp hạng KPI để xuất file.');
+        return;
+      }
+
+      const orgSel = document.getElementById('staffOrgFilter');
+      const orgLabel = orgSel && orgSel.selectedOptions.length ? orgSel.selectedOptions[0].textContent : 'Tat_ca';
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateStamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+
+      const header = [
+        'Thu_hang',
+        'Ho_ten',
+        'Chuc_vu_Vai_tro',
+        'To_phu_trach',
+        'Tong_nhiem_vu_duoc_giao',
+        'Dang_thuc_hien',
+        'Hoan_thanh',
+        'Qua_han',
+        'Tien_do_trung_binh_pct',
+        'Diem_KPI',
+        'Xep_loai_KPI'
+      ];
+
+      const lines = [header.join(',')];
+      LAST_STAFF_RANKING.forEach((r, idx) => {
+        const xepLoai = r.kpiScore >= 85 ? 'Xuất sắc / Đề xuất khen thưởng' : (r.kpiScore >= 60 ? 'Hoàn thành tốt' : 'Cần đôn đốc');
+        const chucVu = r.isDeputy ? 'Phó Trưởng Công an' : (ROLE_LABEL[r.u.vai_tro] || r.u.vai_tro);
+        const row = [
+          idx + 1,
+          r.u.ho_ten,
+          chucVu,
+          r.u.to_phu_trach || 'Ban Chỉ huy / Đơn vị',
+          r.assignedCount,
+          r.doingCount,
+          r.doneCount,
+          r.overdueCount,
+          r.avgPct + '%',
+          r.kpiScore,
+          xepLoai
+        ];
+        lines.push(row.map(csvEscapeCell).join(','));
+      });
+
+      const bom = '﻿';
+      const blob = new Blob([bom + lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bang_xep_hang_kpi_cap_tanthanh_${dateStamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất bảng xếp hạng KPI (${LAST_STAFF_RANKING.length} CBCS - ${orgLabel}).`);
+    }
+
     function renderCharts(total, done, doingAll, dueSoon, overdue) {
       const sec = document.getElementById('chartsSection');
+      const isLeader = canAssignTasks(CURRENT_USER);
+      const isAssignedStaff = !!(CURRENT_USER && TASKS.some(t => t.nguoi_phu_trach === CURRENT_USER.hoTen));
+
+      if (!isLeader && !isAssignedStaff) {
+        sec.style.display = 'none';
+        return;
+      }
+
       sec.style.display = 'grid';
       const pctDone = total > 0 ? Math.round((done / total) * 100) : 0;
       document.getElementById('chartCompletionPct').textContent = `${pctDone}% hoàn thành (${done}/${total})`;
@@ -1375,32 +1634,7 @@
       }).join('');
       document.getElementById('statusChartBox').innerHTML = `<svg viewBox="0 0 360 134" width="100%" height="134">${barsSvg}</svg>`;
 
-      const teamBox = document.getElementById('teamChartBox');
-      teamBox.innerHTML = TEAMS.map(tm => {
-        const sub = TASKS.filter(x => x.to_phu_trach === tm);
-        const tTotal = Math.max(1, sub.length);
-        const cDone = sub.filter(x => x.trang_thai === 'Hoan_Thanh').length;
-        const cDue = sub.filter(x => x.sapDenHan).length;
-        const cOver = sub.filter(x => x.trang_thai === 'Qua_Han').length;
-        const pDone = Math.round((cDone / tTotal) * 100);
-        const pDue = Math.round((cDue / tTotal) * 100);
-        const pOver = Math.round((cOver / tTotal) * 100);
-        const pDoing = Math.max(0, 100 - pDone - pDue - pOver);
-        return `
-          <div class="team-bar-row">
-            <div class="team-bar-head">
-              <span>${escapeHtml(tm)}</span>
-              <span>${cDone}/${sub.length} hoàn thành</span>
-            </div>
-            <div class="stack-bar">
-              <div class="seg-done" style="width:${pDone}%"></div>
-              <div class="seg-doing" style="width:${pDoing}%"></div>
-              <div class="seg-due" style="width:${pDue}%"></div>
-              <div class="seg-overdue" style="width:${pOver}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderStaffProgressPanel();
     }
 
     function setStatusFilter(st) {
@@ -1539,11 +1773,12 @@
       const csvRows = [
         'ten_viec,loai,to_phu_trach,nguoi_phu_trach,muc_do,han_chot,ghi_chu',
         'Tổng hợp báo cáo tình hình ANTT tuần,Dinh_Ky,Tổ Tham mưu tổng hợp,,Thuong,2026-12-15 15:00,Nộp trước 15h00',
-        'Rà soát biến động nhân khẩu hộ khẩu,Giao_Viec,Tổ Cảnh sát khu vực,,Khan,2026-12-13 17:00,Ưu tiên địa bàn trọng điểm',
-        'Báo cáo đột xuất xử lý vi phạm TTĐT,Dot_Xuat,Tổ Cảnh sát trật tự,,Thuong,2026-12-14 09:00,Kèm số liệu xử phạt'
+        'Rà soát biến động nhân khẩu hộ khẩu,Giao_Viec,Tổ Cảnh sát khu vực,,Khan,2026-12-16 17:00,Ưu tiên địa bàn trọng điểm',
+        'Báo cáo đột xuất xử lý vi phạm TTĐT,Dot_Xuat,Tổ Cảnh sát trật tự,,Thuong,2026-12-15 09:00,Kèm số liệu xử phạt'
       ];
-      const bom = '\uFEFF';
-      const blob = new Blob([bom + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const bom = '﻿';
+      const blob = new Blob([bom + csvRows.join('
+')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1589,7 +1824,8 @@
         let text = await file.text();
         if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const lines = text.split(/?
+/).map(l => l.trim()).filter(Boolean);
         if (lines.length < 2) {
           showToast('File CSV trống hoặc thiếu dòng dữ liệu nhiệm vụ.');
           return;
@@ -2349,8 +2585,9 @@
         'vanthu1,Cán bộ Văn thư,Van_Thu,Tổ Tham mưu tổng hợp,true,123456',
         'canbo2,Nguyễn Văn A,Can_Bo,Tổ Cảnh sát trật tự,false,123456'
       ];
-      const bom = '\uFEFF';
-      const blob = new Blob([bom + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const bom = '﻿';
+      const blob = new Blob([bom + csvRows.join('
+')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2393,7 +2630,8 @@
         let text = await file.text();
         if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const lines = text.split(/?
+/).map(l => l.trim()).filter(Boolean);
         if (lines.length < 2) {
           showToast('File CSV trống hoặc thiếu dòng dữ liệu.');
           return;
