@@ -1824,7 +1824,8 @@
         let text = await file.text();
         if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
-        const lines = text.split(/?
+        const lines = text.split(/
+?
 /).map(l => l.trim()).filter(Boolean);
         if (lines.length < 2) {
           showToast('File CSV trống hoặc thiếu dòng dữ liệu nhiệm vụ.');
@@ -2630,7 +2631,8 @@
         let text = await file.text();
         if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
-        const lines = text.split(/?
+        const lines = text.split(/
+?
 /).map(l => l.trim()).filter(Boolean);
         if (lines.length < 2) {
           showToast('File CSV trống hoặc thiếu dòng dữ liệu.');
